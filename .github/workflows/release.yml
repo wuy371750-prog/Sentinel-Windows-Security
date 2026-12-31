@@ -1,0 +1,81 @@
+name: Release (User-Mode CLI)
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cargo cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify formatting, lint, and tests
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+
+      - name: Build release CLI
+        run: cargo build -p sentinel-cli --release
+
+      - name: Package user-mode test bundle
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $pkg = "Sentinel-$tag-win-x64-usermode"
+          New-Item -ItemType Directory -Path "dist/$pkg/rules" -Force | Out-Null
+
+          Copy-Item "target/release/sentinel.exe" "dist/$pkg/"
+          Copy-Item "rules/starter.yar" "dist/$pkg/rules/"
+          Copy-Item "hashes.txt" "dist/$pkg/"
+          Copy-Item "Update-Rules.ps1" "dist/$pkg/"
+          Copy-Item "Update-Hashes.ps1" "dist/$pkg/"
+          Copy-Item "Install-Protected.ps1" "dist/$pkg/"
+          Copy-Item "Scan-Autoruns.ps1" "dist/$pkg/"
+          Copy-Item "Install-Watch.ps1" "dist/$pkg/"
+          Copy-Item "Uninstall-Watch.ps1" "dist/$pkg/"
+          Copy-Item "Install-Watchdog.ps1" "dist/$pkg/"
+          Copy-Item "Uninstall-Watchdog.ps1" "dist/$pkg/"
+          Copy-Item "Test-Sentinel.ps1" "dist/$pkg/"
+          Copy-Item "README.md" "dist/$pkg/"
+          Copy-Item "SECURITY.md" "dist/$pkg/"
+          Copy-Item "TEST_PLAN.md" "dist/$pkg/"
+          Copy-Item "LICENSE" "dist/$pkg/"
+
+          # Explicitly do NOT ship driver/ or amsi/ in end-user release bundles.
+          Compress-Archive -Path "dist/$pkg" -DestinationPath "dist/$pkg.zip" -Force
+
+          $zipHash = (Get-FileHash "dist/$pkg.zip" -Algorithm SHA256).Hash.ToLower()
+          $exeHash = (Get-FileHash "dist/$pkg/sentinel.exe" -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$zipHash  $pkg.zip"
+            "$exeHash  sentinel.exe"
+          ) | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding ascii
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+          body: |
+            Experimental **user-mode** CLI build only. Keep Microsoft Defender enabled.
+            - Unsigned binary: Windows SmartScreen warnings are expected.
+            - Kernel driver and AMSI skeletons are source-only and intentionally excluded from this bundle.
+            - Verify `SHA256SUMS.txt` before running.
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS.txt

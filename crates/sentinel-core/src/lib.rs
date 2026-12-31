@@ -1,0 +1,19 @@
+//! Sentinel Core —— 多层检测、文档/快捷方式检查、报告导出、免疫记忆、完整性校验与安全粉碎。
+pub mod amsi;
+pub mod behavior;
+pub mod cache;
+pub mod defender;
+pub mod doc_check;
+pub mod immune;
+pub mod integrity;
+pub mod ipc;
+pub mod pe_check;
+pub mod posture;
+pub mod quarantine;
+pub mod report;
+pub mod scanner;
+pub mod script_check;
+pub mod shredder;
+pub mod unlock;
+pub mod util;
+pub mod winverify_trust;

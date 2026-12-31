@@ -1,0 +1,30 @@
+name: False Positive Report
+description: Report a benign file flagged by Sentinel or a rule
+title: "[FP]: "
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never attach private or proprietary binaries. Share only non-sensitive metadata.
+  - type: input
+    id: rule
+    attributes:
+      label: Triggered Rule / Warning Name
+      placeholder: "e.g. PowerShell_Download_And_Run"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Rule Source (starter.yar or external)
+      placeholder: "e.g. starter.yar / YARA-Forge core"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: File Type & Context (No Personal Data)
+      placeholder: "e.g. official installer script, signed binary, etc."
+    validations:
+      required: true

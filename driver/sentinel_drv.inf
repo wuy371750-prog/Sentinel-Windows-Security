@@ -1,0 +1,56 @@
+;;; Sentinel Minifilter INF 模板（仅供虚拟机测试签名环境）
+[Version]
+Signature   = "$Windows NT$"
+Class       = "ActivityMonitor"
+ClassGuid   = {b86dff51-a31e-4bac-b3cf-e8cfe75c9fc2}
+Provider    = %ManufacturerName%
+DriverVer   = 12/22/2026,0.3.0.0
+CatalogFile = sentinel_drv.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir          = 12
+Sentinel.DriverFiles    = 12
+
+[DefaultInstall.NTamd64]
+OptionDesc = %ServiceDescription%
+CopyFiles  = Sentinel.DriverFiles
+
+[DefaultInstall.NTamd64.Services]
+AddService = %ServiceName%,,Sentinel.Service
+
+[Sentinel.Service]
+DisplayName    = %ServiceName%
+Description    = %ServiceDescription%
+ServiceBinary  = %12%\sentinel_drv.sys
+Dependencies   = "FltMgr"
+ServiceType    = 2
+StartType      = 3
+ErrorControl   = 1
+LoadOrderGroup = "FSFilter Anti-Virus"
+AddReg         = Sentinel.AddRegistry
+
+[Sentinel.AddRegistry]
+HKR,,"SupportedFeatures",0x00010001,0x3
+HKR,"Instances","DefaultInstance",0x00000000,%DefaultInstance%
+HKR,"Instances\Sentinel Instance","Altitude",0x00000000,%Instance1.Altitude%
+HKR,"Instances\Sentinel Instance","Flags",0x00010001,%Instance1.Flags%
+
+[Sentinel.DriverFiles]
+sentinel_drv.sys
+
+[SourceDisksFiles]
+sentinel_drv.sys = 1,,
+
+[SourceDisksNames]
+1 = %DiskId1%,,,
+
+[Strings]
+ManufacturerName   = "Sentinel Local Lab"
+ServiceDescription = "Sentinel Audit Minifilter Driver (Lab)"
+ServiceName        = "SentinelDrv"
+DiskId1            = "Sentinel Driver Installation Disk"
+DefaultInstance    = "Sentinel Instance"
+; 开发测试用临时 Altitude（正式发布必须向微软申请唯一 Altitude）
+Instance1.Altitude = "329999"
+Instance1.Flags    = 0x0
