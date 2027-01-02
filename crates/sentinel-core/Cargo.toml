@@ -1,0 +1,9 @@
+[package]
+name = "sentinel-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+yara-x = "1.25"

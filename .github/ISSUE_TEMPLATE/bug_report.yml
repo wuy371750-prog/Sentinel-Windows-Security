@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a reproducible crash, build error, or unexpected scan result
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do **not** upload malware samples, private files, credentials, or sensitive paths.
+  - type: input
+    id: version
+    attributes:
+      label: Sentinel Version / Commit / Archive SHA-256
+      placeholder: "e.g. v0.4.2-alpha / commit abc1234"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows Edition and Build
+      placeholder: "e.g. Windows 11 Pro 24H2 (26100.xxxx)"
+    validations:
+      required: true
+  - type: input
+    id: rustc
+    attributes:
+      label: Rust Toolchain (if built from source)
+      placeholder: "rustc --version / cargo --version"
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact Command and Exit Code
+      placeholder: "sentinel.exe scan ... (exit code 2)"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected vs Actual Result (Sanitized Logs)
+      render: text
+    validations:
+      required: true
